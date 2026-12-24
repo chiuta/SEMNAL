@@ -1,0 +1,83 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEMNAL CE-5</title><style>
+:root{--bg:#070b16;--card:#111a2e;--fg:#e6edf7;--mut:#8fa0bd;--ac:#6fe3c1}
+body.red{--bg:#000;--card:#140000;--fg:#ff5a4a;--mut:#a8362c;--ac:#ff5a4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:680px;margin:auto;padding:12px}h1{margin:0;font-size:22px;letter-spacing:2px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button,select,input,textarea{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:8px 12px}
+textarea,input.w{width:100%;margin:4px 0}button.on{border-color:var(--ac);color:var(--ac)}
+section{display:none}section.on{display:block}.c{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}
+.big{font-size:52px;text-align:center;font-variant-numeric:tabular-nums}small{color:var(--mut)}label{display:block;padding:4px 0}
+#print{display:none}@media print{body{background:#fff;color:#000}header,main{display:none}#print{display:block;padding:16px}}
+</style></head><body>
+<header><h1>SEMNAL · CE-5</h1><small>Sesiuni de observare și contact. Implementare independentă, neafiliată cu S. Greer / CE5 Contact.</small>
+<nav id="nav"></nav></header><main>
+
+<section data-t="Seara mea"><div class="c"><h3>1. Acasă</h3><button id="pre">Verifică telefonul</button> <button data-go="Plan" data-run="plan">Când ieșim?</button> <button data-go="ACUM!" data-run="tledl">Descarcă sateliții</button><div id="preres"></div></div>
+<div class="c"><h3>2. Pe teren</h3><button data-go="Siguranță">Ora de întoarcere</button> <button data-go="ACUM!" data-run="sens">Senzori</button> <button data-go="Calibrare" data-run="clist">Calibrare</button> <button data-go="Protocol">Protocol</button> <button data-go="Veghe">Veghe</button></div>
+<div class="c"><h3>3. Am văzut ceva</h3><button data-go="ACUM!" style="width:100%;font-size:24px">ACUM!</button></div>
+<div class="c"><h3>4. La final</h3><button data-go="Jurnal">Jurnal și fișa sesiunii</button> <button data-go="Grup orb">Compară cu grupul</button></div></section>
+<section data-t="ACUM!"><div class="c"><button id="sens">Activează senzorii</button><div class="big" id="aim" style="font-size:24px"></div>
+<button id="now" style="width:100%;font-size:40px;padding:40px">ACUM!</button><p id="nowst"></p><div id="card" aria-live="assertive"></div><small>Îndreptați spatele telefonului (camera) spre lumină și apăsați. Busola are erori de 5–15°.</small><br>
+<button id="voice">Notă vocală</button><label><input type="checkbox" id="planes"> Verifică avioanele (trimite locația aproximativă către server și adsb.lol)</label><div id="vplay"></div><p><button id="shout">Marcare la strigăt</button> Prag <input type="range" id="slvl" min="5" max="80" value="30"> <button id="head">Marcare din butonul căștilor</button><br><small id="hst"></small></p><div id="idres"></div></div>
+<div class="c">Declinație magnetică (°) <input id="decl" type="number" value="6" style="width:90px"><br><small>Aproximativ 6° în România; puneți 0 dacă telefonul dă deja nordul geografic.</small></div>
+<div class="c"><b>Identificare manuală</b><input class="w" id="maz" type="number" placeholder="Azimut (0=N, 90=E)"><input class="w" id="mal" type="number" placeholder="Înălțime (grade)"><input class="w" id="mt" type="datetime-local"><button id="manual">Identifică</button></div>
+<div class="c"><b>Date sateliți</b> <span id="tlest">neîncărcate</span><br><button id="tledl">Descarcă (CelesTrak)</button> <input type="file" id="tlef" accept=".txt,.tle"><br><small>Descărcați în ziua ieșirii; datele vechi dau poziții greșite, deci și pentru observații vechi.</small></div></section>
+<section data-t="Protocol"><div class="c"><h3 id="pn"></h3><p id="pd"></p><div class="big" id="clk"></div>
+<button id="go">Pornește</button> <button id="prev">Înapoi</button> <button id="next">Înainte</button> <button id="say">Citește</button></div>
+<div class="c"><small>Durata totală: 60 min. Ecranul rămâne aprins cât rulează cronometrul, dacă telefonul permite.</small></div></section>
+
+<section data-t="Tonuri"><div class="c" id="tones"></div><div class="c">Volum <input type="range" id="vol" min="0" max="1" step=".01" value=".25"> <button id="stop">Oprește tot</button><br><small>Sunete sintetizate în aplicație. Nu există dovezi că un sunet atrage ceva; folosiți-le pentru concentrare. Volum mic, mai ales în căști.</small></div></section>
+
+<section data-t="Meditație"><div class="c"><div id="med"></div><button id="mgo">Ascultă ghidajul</button> <button id="mst">Stop</button><br><small>Vocea depinde de vocile instalate pe dispozitiv.</small></div></section>
+
+<section data-t="Cer"><div class="c"><div class="big" id="hd">—</div><button id="cmp">Activează busola</button><br><small>Orientare aproximativă; calibrați mișcând telefonul în formă de 8. Pe calculator nu funcționează.</small></div>
+<div class="c"><b>Înainte de a nota ceva neobișnuit, excludeți:</b><label><input type="checkbox"> Avion (lumini intermitente, roșu/verde)</label><label><input type="checkbox"> Satelit (punct constant, traversează în câteva minute)</label><label><input type="checkbox"> Șir Starlink</label><label><input type="checkbox"> Flare de satelit (strălucire scurtă)</label><label><input type="checkbox"> Planetă sau stea (scintilație, iluzia de mișcare)</label><label><input type="checkbox"> Meteor, dronă, balon, lampion, pasăre, insectă</label></div></section>
+
+<section data-t="Jurnal"><div class="c"><select id="typ"><option>Lumină punctiformă</option><option>Flash</option><option>Obiect cu formă</option><option>Sunet</option><option>Experiență personală</option></select>
+<select id="ver"><option>Neidentificat</option><option>Probabil explicabil</option><option>Explicat</option></select>
+<input class="w" id="dir" placeholder="Direcție / înălțime (ex. NE, 45°)"><input class="w" id="wit" type="number" min="1" placeholder="Număr de martori">
+<textarea id="txt" rows="3" placeholder="Ce ați văzut: durată, culoare, traiectorie"></textarea>
+<label><input type="checkbox" id="gps"> Adaugă coordonatele GPS</label>
+<button id="add">Salvează</button> <button id="exp">Exportă CSV</button> <button id="rep">Fișa sesiunii (PDF)</button> <span id="msg"></span></div><p><button id="wipe">Șterge toate datele de pe acest dispozitiv</button></p><div id="log"></div></section>
+
+<section data-t="Echipament"><div class="c" id="kit"></div></section>
+
+<section data-t="Siguranță"><div class="c"><b>Ora de întoarcere</b><br><input type="time" id="btime"> <button id="bset">Setează</button> <button id="bshare">Trimite unei persoane de încredere</button> <button id="boff">Am ajuns</button><p id="bst"></p><small>Alarma sună doar cât aplicația rămâne deschisă. Mesajul îl trimiteți dumneavoastră.</small></div><div class="c"><p><b>Laser:</b> nu îndreptați niciodată un laser spre avioane, elicoptere, vehicule sau oameni. Este periculos și pedepsit de lege. Cel mai sigur este să nu folosiți laser deloc.</p>
+<p>Anunțați pe cineva unde mergeți, mergeți în grup, luați haine groase și lumină. Nu intrați pe proprietăți private fără acord.</p>
+<p><b>Despre rezultate:</b> existența contactului prin protocol CE-5 nu este demonstrată științific. Tratați jurnalul ca pe date de verificat.</p></div></section>
+<section data-t="Rețea"><div class="c" id="noff">Rețeaua funcționează doar când aplicația este deschisă de pe un server SEMNAL (vezi README).</div>
+<div class="c" id="reg" hidden><h3>Profil nou</h3><input class="w" id="nick" maxlength="24" placeholder="Pseudonim (nu numele real)">
+<label><input type="checkbox" id="adult"> Am cel puțin 18 ani</label><label><input type="checkbox" id="cons"> Sunt de acord ca pseudonimul, zona mea aproximativă (~11 km) și data ultimei activități să fie vizibile (ca distanță) celorlalți membri. Mesajele sunt stocate pe server, necriptate capăt la capăt, maximum 90 de zile. Pot șterge profilul oricând.</label>
+<button id="join">Creează profil (cere locația)</button></div>
+<div id="net" hidden><div class="c">Raza <select id="rad"><option value="25">25 km</option><option value="100" selected>100 km</option><option value="500">500 km</option><option value="2000">2000 km</option></select> Activi în <select id="days"><option value="7">7 zile</option><option value="30" selected>30 zile</option><option value="90">90 zile</option></select> <button id="ref">Actualizează</button></div>
+<div class="c"><b>Practicanți în zonă</b><div id="near"></div></div>
+<div class="c"><b>Conversații</b><div id="inbox"></div></div>
+<p><button id="unblk">Utilizatori blocați</button></p><div class="c" id="chat" hidden><b id="who"></b><p><small id="safety"></small></p><div id="msgs"></div><textarea id="body" maxlength="1000" rows="2"></textarea><button id="send">Trimite</button> <button id="blk">Blochează</button> <button id="rpt">Raportează</button></div>
+<div class="c"><b>Întâlniri</b><div id="evs"></div><input class="w" id="et" maxlength="80" placeholder="Titlu"><input class="w" id="ep" maxlength="120" placeholder="Reper public (nu adresa de acasă)"><input class="w" id="ed" type="datetime-local"><button id="mk">Propune întâlnire</button></div>
+<div class="c"><small>Prima întâlnire: în grup, într-un loc cunoscut, după ce ați anunțat pe cineva apropiat.</small><br><button id="del">Șterge profilul și datele mele</button></div></div></section>
+
+<section data-t="Ghid"><div class="c"><h3>Ce este CE-5</h3><p>„Întâlnire de gradul cinci”: o practică popularizată de Steven Greer, în care un grup încearcă să inițieze pașnic un contact, prin meditație și observarea cerului. Eficacitatea ei nu este demonstrată științific.</p>
+<h3>Prima ieșire</h3><p>Alegeți un loc public, întunecat și sigur. Verificați meteo. Veniți cu 30 de minute înaintea întunericului. Stabiliți un coordonator și cine ține jurnalul.</p>
+<h3>Reperele cerului</h3><p>Brațul întins: pumnul acoperă circa 10°, palma deschisă circa 20°. Sateliții se văd mai ales în orele de după apus și dinainte de răsărit.</p>
+<h3>Cum descrii o observație</h3><p>Ora, direcția, înălțimea, durata, culoarea, mișcarea, sunetul. Notați separat, înainte să discutați, ca să nu vă influențați.</p>
+<h3>După sesiune</h3><p>Comparați notițele, căutați explicații (trafic aerian, treceri de sateliți) și păstrați și rezultatele negative.</p></div></section>
+<section data-t="Plan"><div class="c"><button id="plan">Când ieșim în următoarele 24 h?</button><div id="planres"></div><small>Pentru nori se trimite locația rotunjită (~11 km) la Open-Meteo.</small></div></section>
+<section data-t="Veghe"><div class="c"><button id="cam">Pornește veghea</button> Prag <input type="range" id="sens2" min="10" max="80" value="30"> <p id="camst">oprit</p><video id="vid" muted playsinline hidden style="width:100%"></video><div id="clips"></div><small>Telefon pe trepied, la încărcat. Clipul include până la 5 secunde dinaintea mișcării. Salvați clipurile înainte de a închide pagina. Obiectele slabe pot să nu fie detectate.</small></div></section>
+<section data-t="Grup orb"><div class="c"><label><input type="checkbox" id="rcons"> Accept ca locația mea exactă din observațiile trimise să ajungă la membrii sesiunii (ștearsă după 7 zile).</label>
+<button id="rnew">Sesiune nouă</button> <input id="rcode" placeholder="COD" maxlength="8"> <button id="rjoin">Intră</button></div>
+<div class="c"><input class="w" id="rnote" maxlength="300" placeholder="Ce am văzut"><button id="rsend">Trimite ultima observație cu direcție</button> <button id="rready">Am terminat</button> <button id="rrev">Dezvăluie (organizator)</button> <button id="rref">Actualizează</button> <button id="rleave">Părăsește</button></div><div class="c" id="room">Nicio sesiune.</div></section>
+<section data-t="Antrenor"><div class="c"><button id="tnew">Scenariu nou</button><canvas id="tc" width="320" height="200" style="width:100%;border-radius:8px"></canvas><div id="topt"></div><p id="tfb"></p></div></section>
+<section data-t="Sectoare"><div class="c"><input class="w" id="snames" placeholder="Nume, separate prin virgulă"><button id="smake">Împarte cerul</button> <button id="sgo">Start veghe</button> <button id="srot">Rotește</button> <button id="sstop">Stop</button><div id="secres"></div></div></section>
+<section data-t="Calibrare"><div class="c"><p>Activați senzorii în fila ACUM!, alegeți un reper pe care îl vedeți, îndreptați camera spre el și apăsați „Calibrează”.</p><button id="clist">Repere vizibile</button> <select id="csel"></select> <button id="cdo">Calibrează</button> <button id="coff">Resetează</button><p id="cst"></p><small>Nu vă uitați și nu îndreptați camera spre Soare.</small></div></section>
+<section data-t="Arhivă"><div class="c"><button id="asend">Publică anonim observațiile mele</button> <button id="aview">Vezi statistica</button><div id="ares"></div></div></section>
+<section data-t="QR"><div class="c"><input class="w" id="qname" maxlength="24" placeholder="Pseudonimul meu"><button id="qshow">Arată codurile mele</button> <button id="qscan">Scanează</button> <button id="qstop">Stop</button><p id="qst"></p><canvas id="qrc" width="600" height="600" hidden style="width:100%"></canvas><video id="qvid" muted playsinline hidden style="width:100%"></video><div id="qres"></div></div></section>
+<section data-t="Analiză"><div class="c"><input type="file" id="vfile" accept="video/*"><br>Câmp vizual orizontal al camerei (°) <input type="number" id="fov" value="65" style="width:90px"> <button id="anl">Analizează clipul</button><div id="vres"></div></div></section>
+<a href="/confidentialitate">Confidențialitate</a> <button id="red">Mod nocturn roșu</button></main><div id="print"></div>
+<script>{{satellite.min.js}}</script>
+<script>{{astro.js}}</script>
+<script>{{e2e-chat.js}}</script><script>{{app.js}}</script><script>{{extra.js}}</script><script>{{jsQR.js}}</script>
+<script>{{qrcode.js}}</script>
+<script>{{logic.js}}</script>
+<script>{{extra2.js}}</script><script>{{extra3.js}}</script></body></html>

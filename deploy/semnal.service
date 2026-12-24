@@ -1,0 +1,17 @@
+[Unit]
+Description=SEMNAL CE-5
+After=network.target
+[Service]
+# Instalare: copiați proiectul în /opt/semnal; completați OPERATOR și CONTACT.
+WorkingDirectory=/opt/semnal
+ExecStart=/usr/bin/node server.mjs
+Environment=PORT=8080 HOST=127.0.0.1 TRUST_PROXY=1 DB=/var/lib/semnal/semnal.db
+Environment="OPERATOR=" "CONTACT="
+DynamicUser=yes
+StateDirectory=semnal
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
