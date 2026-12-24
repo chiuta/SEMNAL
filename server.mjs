@@ -142,6 +142,7 @@ http.createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://celestrak.org https://api.open-meteo.com;media-src 'self' blob:;object-src 'none';base-uri 'none';form-action 'none';frame-ancestors 'none'");
   try{
     const url=new URL(req.url,'http://x');
+    if(url.pathname==='/i18n.js'){res.setHeader('Content-Type','text/javascript;charset=utf-8');return res.end(readFileSync(new URL('public/i18n.js',import.meta.url)))}
     if(url.pathname==='/confidentialitate'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(readFileSync(new URL('public/confidentialitate.html',import.meta.url),'utf8').replace(/\{(OPERATOR|CONTACT)\}/g,(_,k)=>String(process.env[k]||'[de completat: '+k+']').replace(/[<>&]/g,'')))}
     if(Object.hasOwn(files,url.pathname)){const [f,type]=files[url.pathname];res.setHeader('Content-Type',type+';charset=utf-8');return res.end(readFileSync(new URL('public/'+f,import.meta.url)))}
     const ip=(process.env.TRUST_PROXY&&req.headers['x-forwarded-for']?.split(',').pop().trim())||req.socket.remoteAddress;

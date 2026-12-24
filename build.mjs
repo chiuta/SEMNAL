@@ -1,11 +1,16 @@
 // Construiește public/index.html (și ../semnal-ce5.html dacă există folderul) din src/.
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 const rd=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 let html=rd('./src/template.html');
 const vault=rd('./src/vault.js'),order=[...html.matchAll(/<script[^>]*>\{\{([^}]+)\}\}<\/script>/g)].map(m=>m[1]);
 for(const n of order)html=html.replace(new RegExp(`<script[^>]*>\\{\\{${n.replaceAll('.','\\.')}\\}\\}</script>`),()=>`<script type="text/x-app">${rd('./src/'+n).replaceAll('</script','<\\/script')}</script>`);
-html=html.replace('</body>',()=>`<script>${vault}</script></body>`);
-if(!html.includes(vault))html+=`<script>${vault}</script>`;
+// dicționarul: un rând = același text în ro|en|fr|it|es|pt|de|hu
+const rows=readdirSync(new URL('./src/i18n/',import.meta.url)).filter(f=>f.endsWith('.txt')).sort().flatMap(f=>rd('./src/i18n/'+f).split('\n').filter(Boolean).map((l,i)=>{const c=l.split('|');if(c.length!==8||c.some(x=>!x.trim()))throw Error(`src/i18n/${f}:${i+1}: trebuie 8 coloane completate`);
+  const holes=x=>(x.match(/\{u?\}/g)||[]).length;if(c.some(x=>holes(x)!==holes(c[0])))throw Error(`src/i18n/${f}:${i+1}: număr diferit de {}`);return c}));
+const i18n=rd('./src/i18n.js').replace('__DICT__',()=>JSON.stringify(rows).replaceAll('<','\\u003c'));
+writeFileSync(new URL('./public/i18n.js',import.meta.url),i18n);
+const tail=`<script>${i18n}</script><script>${vault}</script>`;
+html=html.includes('</body>')?html.replace('</body>',()=>tail+'</body>'):html+tail;
 writeFileSync(new URL('./public/index.html',import.meta.url),html);
 console.log('public/index.html',html.length);
 // Varianta statică (GitHub Pages, semnal.chiuta.ro): fără server, deci fără funcții de rețea.

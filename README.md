@@ -45,3 +45,9 @@ limitele de cereri sunt în memorie și se resetează la repornire.
 - Moderare: `node admin.mjs`. Confidențialitate: `/confidentialitate` (variabile OPERATOR și CONTACT).
 - Instalare: `deploy/` (Caddy cu HTTPS, systemd, copie de siguranță).
 - Dezvoltare: sursele sunt în `src/`; `npm run build`, `npm test`, `npm run test:browser`.
+
+## Limbi
+
+Interfața, ghidajul vocal, fișa de sesiune și pagina de confidențialitate: română, engleză, franceză, italiană, spaniolă, portugheză, germană, maghiară. Limba se alege din antet sau cu `?lang=hu`.
+
+Dicționarul este în `src/i18n/*.txt`: un rând pe text, `ro|en|fr|it|es|pt|de|hu`; `{}` = parte variabilă (tradusă dacă e cunoscută), `{u}` = text al utilizatorului (netradus). După modificări: `node build.mjs`.

@@ -26,7 +26,7 @@ def main():
             b=p.chromium.launch(args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',f'--use-file-for-fake-video-capture={video}'])
             errors=[]
             def page(answers=()):
-                c=b.new_context(geolocation={'latitude':44.4,'longitude':26.1},permissions=['geolocation','camera'],service_workers='allow');g=c.new_page();q=list(answers)
+                c=b.new_context(locale='ro-RO',geolocation={'latitude':44.4,'longitude':26.1},permissions=['geolocation','camera'],service_workers='allow');g=c.new_page();q=list(answers)
                 g.on('pageerror',lambda e:errors.append(str(e)));g.on('dialog',lambda d:d.accept(q.pop(0)) if d.type=='prompt' and q else d.accept())
                 g.goto(URL);g.wait_for_selector('text="Avansat…"');g.click('text="Avansat…"');return c,g
             tab=lambda g,t:g.click(f'nav >> text="{t}"')

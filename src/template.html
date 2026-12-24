@@ -10,6 +10,7 @@ textarea,input.w{width:100%;margin:4px 0}button.on{border-color:var(--ac);color:
 section{display:none}section.on{display:block}.c{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}
 .big{font-size:52px;text-align:center;font-variant-numeric:tabular-nums}small{color:var(--mut)}label{display:block;padding:4px 0}
 #print{display:none}@media print{body{background:#fff;color:#000}header,main{display:none}#print{display:block;padding:16px}}
+#lang{float:right;background:var(--card);color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:6px}
 </style></head><body>
 <header><h1>SEMNAL · CE-5</h1><small>Sesiuni de observare și contact. Implementare independentă, neafiliată cu S. Greer / CE5 Contact.</small>
 <nav id="nav"></nav></header><main>
@@ -49,12 +50,12 @@ section{display:none}section.on{display:block}.c{background:var(--card);border-r
 <p><b>Despre rezultate:</b> existența contactului prin protocol CE-5 nu este demonstrată științific. Tratați jurnalul ca pe date de verificat.</p></div></section>
 <section data-t="Rețea"><div class="c" id="noff">Rețeaua și avioanele nu sunt active aici: necesită un server SEMNAL. Restul funcțiilor merg pe dispozitivul dumneavoastră.</div>
 <div class="c" id="reg" hidden><h3>Profil nou</h3><input class="w" id="nick" maxlength="24" placeholder="Pseudonim (nu numele real)">
-<label><input type="checkbox" id="adult"> Am cel puțin 18 ani</label><label><input type="checkbox" id="cons"> Sunt de acord ca pseudonimul, zona mea aproximativă (~11 km) și data ultimei activități să fie vizibile (ca distanță) celorlalți membri. Mesajele sunt stocate pe server, necriptate capăt la capăt, maximum 90 de zile. Pot șterge profilul oricând.</label>
+<label><input type="checkbox" id="adult"> Am cel puțin 18 ani</label><label><input type="checkbox" id="cons"> Sunt de acord ca pseudonimul, zona mea aproximativă (~11 km) și data ultimei activități să fie vizibile (ca distanță) celorlalți membri. Mesajele sunt criptate capăt la capăt și păstrate pe server maximum 90 de zile. Pot șterge profilul oricând.</label>
 <button id="join">Creează profil (cere locația)</button></div>
 <div id="net" hidden><div class="c">Raza <select id="rad"><option value="25">25 km</option><option value="100" selected>100 km</option><option value="500">500 km</option><option value="2000">2000 km</option></select> Activi în <select id="days"><option value="7">7 zile</option><option value="30" selected>30 zile</option><option value="90">90 zile</option></select> <button id="ref">Actualizează</button></div>
 <div class="c"><b>Practicanți în zonă</b><div id="near"></div></div>
 <div class="c"><b>Conversații</b><div id="inbox"></div></div>
-<p><button id="unblk">Utilizatori blocați</button></p><div class="c" id="chat" hidden><b id="who"></b><p><small id="safety"></small></p><div id="msgs"></div><textarea id="body" maxlength="1000" rows="2"></textarea><button id="send">Trimite</button> <button id="blk">Blochează</button> <button id="rpt">Raportează</button></div>
+<p><button id="unblk">Utilizatori blocați</button></p><div class="c" id="chat" hidden><b id="who" data-noi18n></b><p><small id="safety"></small></p><div id="msgs"></div><textarea id="body" maxlength="1000" rows="2"></textarea><button id="send">Trimite</button> <button id="blk">Blochează</button> <button id="rpt">Raportează</button></div>
 <div class="c"><b>Întâlniri</b><div id="evs"></div><input class="w" id="et" maxlength="80" placeholder="Titlu"><input class="w" id="ep" maxlength="120" placeholder="Reper public (nu adresa de acasă)"><input class="w" id="ed" type="datetime-local"><button id="mk">Propune întâlnire</button></div>
 <div class="c"><small>Prima întâlnire: în grup, într-un loc cunoscut, după ce ați anunțat pe cineva apropiat.</small><br><button id="del">Șterge profilul și datele mele</button></div></div></section>
 

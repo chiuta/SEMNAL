@@ -1,0 +1,11 @@
+{} · pixeli schimbați: {} · clipuri: {}|{} · changed pixels: {} · clips: {}|{} · pixels modifiés : {} · extraits : {}|{} · pixel cambiati: {} · filmati: {}|{} · píxeles cambiados: {} · vídeos: {}|{} · píxeis alterados: {} · vídeos: {}|{} · geänderte Pixel: {} · Clips: {}|{} · változó képpont: {} · felvétel: {}
+veghez|watching|en veille|in veglia|vigilando|a vigiar|wache|őrködöm
+● MIȘCARE|● MOTION|● MOUVEMENT|● MOVIMENTO|● MOVIMIENTO|● MOVIMENTO|● BEWEGUNG|● MOZGÁS
+Cea mai bună oră: {}|Best time: {}|Meilleure heure : {}|Ora migliore: {}|Mejor hora: {}|Melhor hora: {}|Beste Uhrzeit: {}|Legjobb időpont: {}
+nori {}%|clouds {}%|nuages {} %|nuvole {}%|nubes {}%|nuvens {}%|Wolken {}%|felhőzet {}%
+Luna sus|Moon up|Lune levée|Luna alta|Luna visible|Lua visível|Mond am Himmel|Hold fent
+Luna apusă|Moon down|Lune couchée|Luna tramontata|Luna oculta|Lua oculta|Mond untergegangen|Hold lenyugodott
+martori|witnesses|témoins|testimoni|testigos|testemunhas|Zeugen|tanúk
+potrivire|match|correspondance|corrispondenza|coincidencia|correspondência|Treffer|egyezés
+Eu|Me|Moi|Io|Yo|Eu|Ich|Én
+Arhiva necesită un server SEMNAL.|The archive needs a SEMNAL server.|Les archives nécessitent un serveur SEMNAL.|L’archivio richiede un server SEMNAL.|El archivo requiere un servidor SEMNAL.|O arquivo requer um servidor SEMNAL.|Das Archiv benötigt einen SEMNAL-Server.|Az archívumhoz SEMNAL-szerver szükséges.

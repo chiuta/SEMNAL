@@ -31,10 +31,10 @@ on('pre',async()=>{const box=$('#preres');box.textContent='Verific…';const row
   box.textContent='';rows.forEach(([ok,t])=>el('p',(ok===null?'• ':ok?'✓ ':'✗ ')+t,box))});
 
 /* Seara mea + meniu avansat */
-const nav=[...$('#nav').children],tab=n=>nav.find(b=>b.textContent===n);
+const nav=[...$('#nav').children],tab=n=>nav.find(b=>b.dataset.ro===n);
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{tab(b.dataset.go).click();if(b.dataset.run)$('#'+b.dataset.run).click();scrollTo(0,0)}));
 const main=['Seara mea','ACUM!','Jurnal','Siguranță'];let adv=false;const more=document.createElement('button');
-function menu(){nav.forEach(b=>b.hidden=!adv&&!main.includes(b.textContent));more.textContent=adv?'Mai puține':'Avansat…'}
+function menu(){nav.forEach(b=>b.hidden=!adv&&!main.includes(b.dataset.ro));more.textContent=adv?'Mai puține':'Avansat…'}
 more.onclick=e=>{e.stopPropagation();adv=!adv;menu()};$('#nav').append(more);menu();tab('Seara mea').click();
 
 /* Comandă fără mâini */

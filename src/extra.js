@@ -2,7 +2,7 @@
 (()=>{
 const el=(t,txt,p)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;p&&p.append(e);return e};
 const on=(id,f)=>{const b=$('#'+id);b.onclick=async()=>{if(id!=='now')b.disabled=true;try{await f()}catch(e){alert(e instanceof TypeError&&/fetch|network|load failed/i.test(e.message)?'Fără conexiune cu serverul sau sursa de date.':e.message||e)}finally{b.disabled=false}}};
-const hm=d=>new Date(d).toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'});
+const hm=d=>new Date(d).toLocaleTimeString(window.LOCALE,{hour:'2-digit',minute:'2-digit'});
 const rose=a=>['N','NE','E','SE','S','SV','V','NV'][Math.round(a/45)%8];
 const idb=new Promise(res=>{try{const r=indexedDB.open('semnal',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const kv=async(mode,f)=>{const d=await idb;if(!d)throw Error('Stocarea nu este disponibilă.');return new Promise((ok,no)=>{const t=d.transaction('k',mode),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})};
@@ -21,13 +21,13 @@ on('boff',()=>{back=0;ls.set('semnal-back',0)});
 setInterval(()=>{$('#bst').textContent=back?(Date.now()>=back?'Ora de întoarcere a trecut! Anunțați persoana de încredere.':'Întoarcere la '+hm(back)):'';if(back&&Date.now()>=back&&!fired){fired=true;ctx();bell();navigator.vibrate?.([500,300,500])}},1000);
 
 /* 2. Fișa sesiunii (tipărire / PDF) */
-on('rep',()=>{const R=$('#print');R.textContent='';el('h1','Fișa sesiunii de observare',R);el('p','Generată: '+new Date().toLocaleString('ro-RO')+(pos?` · loc: ${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`:''),R);
+on('rep',()=>{const R=$('#print');R.textContent='';el('h1','Fișa sesiunii de observare',R);el('p','Generată: '+new Date().toLocaleString(window.LOCALE)+(pos?` · loc: ${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`:''),R);
   const pts=L.filter(r=>r.az!=null),S='http://www.w3.org/2000/svg',svg=document.createElementNS(S,'svg');svg.setAttribute('viewBox','-120 -120 240 240');svg.setAttribute('width','320');
   const add=(t,a,txt)=>{const n=document.createElementNS(S,t);for(const k in a)n.setAttribute(k,a[k]);if(txt)n.textContent=txt;svg.append(n)};
   [100,66.7,33.3].forEach(r=>add('circle',{r,fill:'none',stroke:'#999'}));[['N',0,-106],['E',110,4],['S',0,114],['V',-110,4]].forEach(([t,x,y])=>add('text',{x,y,'text-anchor':'middle','font-size':11},t));
   pts.forEach(r=>{const k=L.length-L.indexOf(r),d=100*(90-Math.max(0,r.alt))/90,x=d*Math.sin(r.az*Math.PI/180),y=-d*Math.cos(r.az*Math.PI/180);add('circle',{cx:x,cy:y,r:3,fill:'#c00'});add('text',{x:x+5,y:y+3,'font-size':9},k)});
   el('h2','Harta cerului (centru = zenit)',R);R.append(svg);el('h2','Cronologie',R);
-  [...L].reverse().forEach((r,i)=>el('p',`${i+1}. ${r.t} · ${r.typ} · ${r.ver} · ${r.dir} · martori: ${r.wit||'?'} ${r.pos}${r.match?' · potrivire: '+r.match:''} — ${r.txt}`,R));
+  [...L].reverse().forEach((r,i)=>el('p',`${i+1}. ${r.t} · ${I18N.T(r.typ)} · ${I18N.T(r.ver)} · ${I18N.T(r.dir)} · ${I18N.T('martori')}: ${r.wit||'?'} ${r.pos}${r.match?' · '+I18N.T('potrivire')+': '+I18N.T(r.match):''} — ${r.txt}`,R).dataset.noi18n='');
   if(!L.length)el('p','Nicio observație. Și rezultatul negativ este un rezultat.',R);
   el('h2','Explicații verificate',R);const ch=[...document.querySelectorAll('section[data-t="Cer"] label')].filter(l=>l.firstChild.checked).map(l=>l.textContent.trim());el('p',ch.join('; ')||'Nu a fost bifată nicio explicație.',R);window.reportExtra?.(R);window.print()});
 
@@ -42,7 +42,7 @@ const calOk=c=>Date.now()-c.t<432e5&&(c.lat==null||!pos||Math.abs(c.lat-pos.lat)
 function direction(){const p=raw();if(!p)return null;const c=ls.get('semnal-cal',null),k=c&&calOk(c)?c:{az:decl(),alt:0};return{az:Math.round(Astro.norm(p.az+k.az))%360,alt:Math.round(Math.max(-90,Math.min(90,p.alt+k.alt)))}}
 window.S={raw,locate,dark:r=>Astro.sky(new Date(r.iso),r.lat,r.lon)[0].alt<-4,identify:r=>identify(r),tleAge:(d=Date.now())=>tle.length?Math.abs(d-epoch())/864e5:null,direction};
 setInterval(()=>{const d=direction();$('#aim').textContent=d?`${d.az}° ${rose(d.az)} · înălțime ${d.alt}°`:'fără senzori'},300);
-let tle=[],tleT=0;get('tle').then(v=>{if(v){tle=v.list;tleT=v.t;$('#tlest').textContent=`${tle.length} sateliți, descărcați ${new Date(v.t).toLocaleString('ro-RO')}`}}).catch(()=>{});
+let tle=[],tleT=0;get('tle').then(v=>{if(v){tle=v.list;tleT=v.t;$('#tlest').textContent=`${tle.length} sateliți, descărcați ${new Date(v.t).toLocaleString(window.LOCALE)}`}}).catch(()=>{});
 const epoch=()=>{const e=tle.map(t=>{const y=+t[1].slice(18,20);return Date.UTC(y<57?2000+y:1900+y,0,1)+(+t[1].slice(20,32)-1)*864e5}).filter(Number.isFinite).sort((a,b)=>a-b);return e.length?e[e.length>>1]:0};
 function parseTle(s){const l=s.split(/\r?\n/).map(x=>x.trimEnd()).filter(Boolean),o=[];for(let i=0;i+2<l.length+0;i++)if(l[i+1]?.startsWith('1 ')&&l[i+2]?.startsWith('2 '))o.push([l[i].trim(),l[i+1],l[i+2]]);return o}
 async function saveTle(list){if(!list.length)throw Error('Nu am găsit date TLE.');tle=[...new Map(list.map(x=>[x[1].slice(2,7),x])).values()];recs=new Map();tleT=Date.now();await put('tle',{t:tleT,list:tle});$('#tlest').textContent=tle.length+' sateliți încărcați'}
@@ -67,13 +67,13 @@ function showId(r,box){box.textContent='';const m=identify(r);r.match=m.length?`
 let last=null,mic=null;
 on('sens',sensors);
 on('now',async()=>{const when=new Date(),d=direction();navigator.vibrate?.(80);
-  const r={t:when.toLocaleString('ro-RO'),iso:when.toISOString(),typ:'Marcaj ACUM',ver:'Neidentificat',dir:d?`${d.az}° ${rose(d.az)}, ${d.alt}°`:'fără direcție',wit:'',pos:'',txt:'',...(d||{})};
+  const r={t:when.toLocaleString(window.LOCALE),iso:when.toISOString(),typ:'Marcaj ACUM',ver:'Neidentificat',dir:d?`${d.az}° ${rose(d.az)}, ${d.alt}°`:'fără direcție',wit:'',pos:'',txt:'',...(d||{})};
   L.unshift(r);ls.set('semnal-log',L);draw();last=r;$('#nowst').textContent='Marcat la '+r.t;
   try{const p=await locate();Object.assign(r,p,{pos:p.lat.toFixed(4)+' '+p.lon.toFixed(4)});ls.set('semnal-log',L);draw()}catch(e){$('#nowst').textContent+=' · '+e.message}await window.card(r)});
 on('voice',async()=>{if(mic)return mic.stop();if(!last)throw Error('Apăsați întâi ACUM.');const r=last,s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];mic=new MediaRecorder(s);
   mic.ondataavailable=e=>parts.push(e.data);mic.onstop=async()=>{s.getTracks().forEach(t=>t.stop());const b=new Blob(parts,{type:mic.mimeType});mic=null;$('#voice').textContent='Notă vocală';try{await put('v'+r.iso,await Vault.sealBlob(b));r.voice=1}catch(e){alert('Nota nu a putut fi păstrată; ascultați-o sau refaceți-o acum.')}const a=el('audio',null,$('#vplay'));a.controls=true;a.src=URL.createObjectURL(b);r.txt+=' [notă vocală]';ls.set('semnal-log',L);draw()};mic.start();$('#voice').textContent='Oprește înregistrarea'});
 on('manual',async()=>{const az=+$('#maz').value,alt=+$('#mal').value;if($('#maz').value===''||$('#mal').value==='')throw Error('Completați azimutul și înălțimea.');if(!(az>=0&&az<=360&&alt>=-90&&alt<=90))throw Error('Azimut 0–360, înălțime -90–90.');const p=await locate(),w=new Date($('#mt').value||Date.now());
-  const r={t:w.toLocaleString('ro-RO'),iso:w.toISOString(),typ:'Introdus manual',ver:'Neidentificat',dir:`${az}°, ${alt}°`,wit:'',pos:p.lat.toFixed(4)+' '+p.lon.toFixed(4),txt:'',az,alt,...p};L.unshift(r);last=r;ls.set('semnal-log',L);draw();await window.card(r)});
+  const r={t:w.toLocaleString(window.LOCALE),iso:w.toISOString(),typ:'Introdus manual',ver:'Neidentificat',dir:`${az}°, ${alt}°`,wit:'',pos:p.lat.toFixed(4)+' '+p.lon.toFixed(4),txt:'',az,alt,...p};L.unshift(r);last=r;ls.set('semnal-log',L);draw();await window.card(r)});
 
 /* 4. Planificator */
 on('plan',async()=>{const p=await locate(),box=$('#planres');box.textContent='Se calculează…';let cloud={};
@@ -104,8 +104,8 @@ on('cam',async()=>{if(cam)return cam();const s=await navigator.mediaDevices.getU
 let code=ls.get('semnal-room','');
 const need=()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Creați întâi un profil în fila Rețea (aplicația trebuie deschisă de pe server).')};
 async function room(){if(!code)return;const r=await api('room?code='+code),box=$('#room');box.textContent='';el('h3','Cod sesiune: '+code,box);
-  el('p',r.members.map(m=>m.nick+(m.ready?' ✓':' …')).join(' · '),box);el('p',r.revealed?'Notele sunt dezvăluite.':`Notele celorlalți sunt ascunse. Ale mele: ${r.entries.length}`,box);
-  if(!r.revealed)return;const E=r.entries;E.forEach(e=>el('p',`${new Date(e.at).toLocaleTimeString('ro-RO')} · ${e.nick} · ${e.az}° ${rose(e.az)}, ${e.alt}° — ${e.note}`,box));
+  el('p',r.members.map(m=>m.nick+(m.ready?' ✓':' …')).join(' · '),box).dataset.noi18n='';el('p',r.revealed?'Notele sunt dezvăluite.':`Notele celorlalți sunt ascunse. Ale mele: ${r.entries.length}`,box);
+  if(!r.revealed)return;const E=r.entries;E.forEach(e=>el('p',`${new Date(e.at).toLocaleTimeString(window.LOCALE)} · ${e.nick} · ${e.az}° ${I18N.T(rose(e.az))}, ${e.alt}° — ${e.note}`,box).dataset.noi18n='');
   el('h3','Concordanță (la mai puțin de 15 s)',box);let any=0;
   for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.nick===b.nick||Math.abs(a.at-b.at)>15000)continue;any++;const t=Astro.triangulate(a,b);
     el('p',`${a.nick} + ${b.nick}: diferență de direcție ${Astro.sep(a,b).toFixed(0)}°. `+(t.ok?`Estimare orientativă: înălțime ~${Math.round(t.height/10)*10} m, la ~${Math.round(t.dist/10)*10} m de ${a.nick} (abatere ${Math.round(t.gap)} m, bază ${Math.round(t.base)} m).`:'Fără triangulație: '+t.why+'.'),box)}

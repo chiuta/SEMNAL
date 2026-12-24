@@ -7,7 +7,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),save=()=>{ls.set('semnal-log',L);draw()};
 /* 1. Antrenor */
 const KIND={'Satelit':'punct constant, mișcare lină și dreaptă','Avion':'lumini care clipesc regulat, roșu/verde, mișcare lină','Meteor':'o dâră foarte rapidă, sub o secundă','Lampion':'lumină portocalie, tremurată, urcă lent și deviază','Dronă':'stă pe loc, apoi schimbă brusc direcția; lumini colorate','Planetă':'punct strălucitor practic nemișcat','Flare de satelit':'punct în mișcare care se aprinde puternic câteva secunde','Șir Starlink':'mai multe puncte egal distanțate, în linie'};
 let tr,raf,score=0,total=0;
-function frame(now){const c=$('#tc'),g=c.getContext('2d'),t=(now-tr.t0)/1000%8;g.fillStyle='#02040a';g.fillRect(0,0,320,200);g.fillStyle='#556';tr.stars.forEach(([x,y])=>g.fillRect(x,y,1,1));
+function frame(now){const c=$('#tc'),g=c.getContext('2d'),t=Math.max(0,now-tr.t0)/1000%8;g.fillStyle='#02040a';g.fillRect(0,0,320,200);g.fillStyle='#556';tr.stars.forEach(([x,y])=>g.fillRect(x,y,1,1));
   const dot=(x,y,col='#fff',r=2)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
   switch(tr.k){case'Satelit':dot(20+t*35,150-t*12);break;
   case'Avion':{const x=20+t*32,y=60+t*8;dot(x,y,'#ddd',1);if(t%1<.15)dot(x,y,'#fff',4);dot(x-5,y,'#f33');dot(x+5,y,'#3f3');break}
@@ -27,12 +27,12 @@ const keep=()=>ls.set('semnal-sec',sec);
 function drawSec(){const box=$('#secres');box.textContent='';if(!sec.names.length)return;
   Logic.sectors(sec.names,sec.rot).forEach(s=>el('p',`${s.name}: azimut ${s.from}° – ${s.to}°`,box));
   const tot={};sec.log.forEach(x=>tot[x.name]=(tot[x.name]||0)+x.min);for(const n in tot)el('p',`Supraveghere ${n}: ${tot[n].toFixed(0)} min`,box);
-  el('p',sec.start?'● Veghe în curs de la '+new Date(sec.start).toLocaleTimeString('ro-RO'):'Veghe oprită',box)}
+  el('p',sec.start?'● Veghe în curs de la '+new Date(sec.start).toLocaleTimeString(window.LOCALE):'Veghe oprită',box)}
 function close(){if(!sec.start)return;const min=Math.min(240,(Date.now()-sec.start)/6e4);Logic.sectors(sec.names,sec.rot).forEach(s=>sec.log.push({...s,min,end:Date.now()}));sec.start=0}
 on('smake',()=>{const n=$('#snames').value.split(',').map(x=>x.trim()).filter((x,i,a)=>x&&a.indexOf(x)===i).slice(0,12);if(!n.length)throw Error('Scrieți numele, separate prin virgulă.');sec={names:n,rot:0,log:[],start:0};keep();drawSec()});
 on('sgo',()=>{if(!sec.names.length)throw Error('Împărțiți întâi cerul.');if(!sec.start)sec.start=Date.now();keep();drawSec()});
 on('sstop',()=>{close();keep();drawSec()});on('srot',()=>{const run=sec.start;close();sec.rot++;if(run)sec.start=Date.now();keep();drawSec()});drawSec();
-window.reportExtra=R=>{if(!sec.log.length)return;el('h2','Acoperirea cerului',R);sec.log.forEach(x=>el('p',`${x.name}: ${x.from}°–${x.to}°, ${x.min.toFixed(0)} min, până la ${new Date(x.end).toLocaleTimeString('ro-RO')}`,R))};
+window.reportExtra=R=>{if(!sec.log.length)return;el('h2','Acoperirea cerului',R);sec.log.forEach(x=>el('p',`${x.name}: ${x.from}°–${x.to}°, ${x.min.toFixed(0)} min, până la ${new Date(x.end).toLocaleTimeString(window.LOCALE)}`,R))};
 
 /* 3. Calibrare pe un reper ceresc */
 let targets=[];
@@ -46,7 +46,7 @@ function calState(){const c=ls.get('semnal-cal',null);$('#cst').textContent=c&&D
 on('asend',async()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Aveți nevoie de un profil (fila Rețea).');const rows=L.filter(r=>r.iso&&!r.sent&&!r.from).slice(0,50);if(!rows.length)throw Error('Nu există observații noi de trimis.');
   if(!confirm(`Publicați ${rows.length} observații? Se trimit doar data, ora rotundă, tipul și verdictul. Fără nume, loc sau text. Datele devin publice (CC0) și nu pot fi retrase individual.`))return;
   await api('archive',{items:rows.map(r=>({day:r.iso.slice(0,10),hour:+r.iso.slice(11,13),typ:r.typ,ver:r.ver}))});rows.forEach(r=>r.sent=1);save();await stats()});
-async function stats(){const d=await(await fetch('/api/archive')).json(),box=$('#ares');box.textContent='';el('p','Total în arhivă: '+d.total,box);d.byVerdict.forEach(x=>el('p',`${x.ver}: ${x.n} (${Math.round(100*x.n/d.total)}%)`,box))}
+async function stats(){if(!window.SEMNAL_SERVER)throw Error('Arhiva necesită un server SEMNAL.');const d=await(await fetch('/api/archive')).json(),box=$('#ares');box.textContent='';el('p','Total în arhivă: '+d.total,box);d.byVerdict.forEach(x=>el('p',`${x.ver}: ${x.n} (${Math.round(100*x.n/d.total)}%)`,box))}
 on('aview',stats);
 
 /* 5. Schimb prin coduri QR */
@@ -56,7 +56,7 @@ function showQr(){const q=qrcode(0,'M');q.addData(parts[qi%parts.length]);q.make
 on('qshow',()=>{const rows=L.filter(r=>r.az!=null&&r.lat!=null&&!r.from).slice(0,10);if(!rows.length)throw Error('Nu aveți observații cu direcție și locație.');const n=$('#qname').value.trim()||'anonim';if(!confirm('Codurile conțin locația exactă a observațiilor. Le arătați doar celor de încredere. Continuați?'))return;stopScan();parts=Logic.pack(n,rows);qi=0;clearInterval(qt);showQr();qt=setInterval(showQr,1500)});
 function stopScan(){if(scan){scan();scan=null}}
 function take(res){if(!res)return false;if(!res.rows){$('#qst').textContent=`Primit ${res.have} din ${res.need}`;return false}
-  let n=0;res.rows.forEach(r=>{if(L.some(x=>x.iso===r.iso&&x.from===res.name))return;n++;L.unshift({...r,from:res.name,t:new Date(r.iso).toLocaleString('ro-RO'),ver:'Neidentificat',dir:`${r.az}°, ${r.alt}°`,wit:'',pos:r.lat+' '+r.lon,txt:`[de la ${res.name}] ${r.txt||''}`})});save();$('#qst').textContent=`Importate ${n} observații de la ${res.name}.`;compare();return true}
+  let n=0;res.rows.forEach(r=>{if(L.some(x=>x.iso===r.iso&&x.from===res.name))return;n++;L.unshift({...r,from:res.name,t:new Date(r.iso).toLocaleString(window.LOCALE),ver:'Neidentificat',dir:`${r.az}°, ${r.alt}°`,wit:'',pos:r.lat+' '+r.lon,txt:`[de la ${res.name}] ${r.txt||''}`})});save();$('#qst').textContent=`Importate ${n} observații de la ${res.name}.`;compare();return true}
 on('qscan',async()=>{stopScan();clearInterval(qt);$('#qrc').hidden=true;const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}),v=$('#qvid');v.srcObject=s;v.hidden=false;await v.play();const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
   const T=setInterval(()=>{if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;g.drawImage(v,0,0);const d=g.getImageData(0,0,c.width,c.height),q=jsQR(d.data,c.width,c.height);try{if(q&&take(col(q.data)))stopScan()}catch(e){$('#qst').textContent='Cod invalid.'}},250);
   scan=()=>{clearInterval(T);s.getTracks().forEach(t=>t.stop());v.hidden=true}});
