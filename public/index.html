@@ -47,7 +47,7 @@ section{display:none}section.on{display:block}.c{background:var(--card);border-r
 <section data-t="Siguranță"><div class="c"><b>Ora de întoarcere</b><br><input type="time" id="btime"> <button id="bset">Setează</button> <button id="bshare">Trimite unei persoane de încredere</button> <button id="boff">Am ajuns</button><p id="bst"></p><small>Alarma sună doar cât aplicația rămâne deschisă. Mesajul îl trimiteți dumneavoastră.</small></div><div class="c"><p><b>Laser:</b> nu îndreptați niciodată un laser spre avioane, elicoptere, vehicule sau oameni. Este periculos și pedepsit de lege. Cel mai sigur este să nu folosiți laser deloc.</p>
 <p>Anunțați pe cineva unde mergeți, mergeți în grup, luați haine groase și lumină. Nu intrați pe proprietăți private fără acord.</p>
 <p><b>Despre rezultate:</b> existența contactului prin protocol CE-5 nu este demonstrată științific. Tratați jurnalul ca pe date de verificat.</p></div></section>
-<section data-t="Rețea"><div class="c" id="noff">Rețeaua funcționează doar când aplicația este deschisă de pe un server SEMNAL (vezi README).</div>
+<section data-t="Rețea"><div class="c" id="noff">Rețeaua și avioanele nu sunt active aici: necesită un server SEMNAL. Restul funcțiilor merg pe dispozitivul dumneavoastră.</div>
 <div class="c" id="reg" hidden><h3>Profil nou</h3><input class="w" id="nick" maxlength="24" placeholder="Pseudonim (nu numele real)">
 <label><input type="checkbox" id="adult"> Am cel puțin 18 ani</label><label><input type="checkbox" id="cons"> Sunt de acord ca pseudonimul, zona mea aproximativă (~11 km) și data ultimei activități să fie vizibile (ca distanță) celorlalți membri. Mesajele sunt stocate pe server, necriptate capăt la capăt, maximum 90 de zile. Pot șterge profilul oricând.</label>
 <button id="join">Creează profil (cere locația)</button></div>
@@ -198,8 +198,8 @@ $('#add').onclick=()=>{const r={t:new Date().toLocaleString('ro-RO'),iso:new Dat
 $('#exp').onclick=()=>{const q=v=>'"'+String(v??'').replace(/^\s*[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const csv=['t,typ,ver,dir,wit,pos,txt,match,from,iso,az,alt',...L.map(r=>['t','typ','ver','dir','wit','pos','txt','match','from','iso','az','alt'].map(k=>q(r[k])).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='semnal-ce5.csv';a.click()};draw();
 let K=ls.get('semnal-kit',{});["Scaune rabatabile","Haine groase și pături","Lanternă cu lumină roșie","Binoclu","Cameră pe trepied","Busolă","Apă și băutură caldă","Baterie externă","Carnet și creion","Trusă de prim ajutor"].forEach(n=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!K[n];c.onchange=()=>{K[n]=c.checked;ls.set('semnal-kit',K)};l.append(c,' '+n);$('#kit').append(l)});
 $('#red').onclick=()=>ls.set('semnal-red',document.body.classList.toggle('red'));if(ls.get('semnal-red',false))document.body.classList.add('red');
-const http_=location.protocol.startsWith('http');let tok=ls.get('semnal-tok',null),peer=0;
-if(http_){const l=document.createElement('link');l.rel='manifest';l.href='/manifest.webmanifest';document.head.append(l);navigator.serviceWorker?.register('/sw.js').catch(()=>{})}
+const http_=window.SEMNAL_SERVER;let tok=ls.get('semnal-tok',null),peer=0;
+if(location.protocol.startsWith('http')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 async function api(path,body,method){const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:tok?{Authorization:'Bearer '+tok}:{},body:body&&JSON.stringify(body)});const d=await r.json().catch(()=>({error:'Server indisponibil ('+r.status+')'}));if(!r.ok){if(r.status==401){tok=null;ls.set('semnal-tok',null);mode()}throw Error(d.error)}return d}
 const guard=f=>async(...a)=>{try{await f(...a)}catch(e){alert(e instanceof TypeError&&/fetch|network|load failed/i.test(e.message)?'Fără conexiune cu serverul sau sursa de date.':e.message||e)}};
 function mode(){$('#noff').hidden=http_;$('#reg').hidden=!http_||!!tok;$('#net').hidden=!http_||!tok}
@@ -327,7 +327,7 @@ on('cam',async()=>{if(cam)return cam();const s=await navigator.mediaDevices.getU
 
 /* 5+8. Jurnal orb și triangulație */
 let code=ls.get('semnal-room','');
-const need=()=>{if(!ls.get('semnal-tok',null)||!location.protocol.startsWith('http'))throw Error('Creați întâi un profil în fila Rețea (aplicația trebuie deschisă de pe server).')};
+const need=()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Creați întâi un profil în fila Rețea (aplicația trebuie deschisă de pe server).')};
 async function room(){if(!code)return;const r=await api('room?code='+code),box=$('#room');box.textContent='';el('h3','Cod sesiune: '+code,box);
   el('p',r.members.map(m=>m.nick+(m.ready?' ✓':' …')).join(' · '),box);el('p',r.revealed?'Notele sunt dezvăluite.':`Notele celorlalți sunt ascunse. Ale mele: ${r.entries.length}`,box);
   if(!r.revealed)return;const E=r.entries;E.forEach(e=>el('p',`${new Date(e.at).toLocaleTimeString('ro-RO')} · ${e.nick} · ${e.az}° ${rose(e.az)}, ${e.alt}° — ${e.note}`,box));
@@ -12844,7 +12844,7 @@ on('coff',()=>{ls.set('semnal-cal',null);calState()});
 function calState(){const c=ls.get('semnal-cal',null);$('#cst').textContent=c&&Date.now()-c.t<432e5?`Calibrat pe ${c.name}: ${c.az.toFixed(1)}° azimut, ${c.alt.toFixed(1)}° înălțime (valabil 12 h)`:'Necalibrat (se folosește declinația)'}calState();
 
 /* 4. Arhivă comună */
-on('asend',async()=>{if(!ls.get('semnal-tok',null)||!location.protocol.startsWith('http'))throw Error('Aveți nevoie de un profil (fila Rețea).');const rows=L.filter(r=>r.iso&&!r.sent&&!r.from).slice(0,50);if(!rows.length)throw Error('Nu există observații noi de trimis.');
+on('asend',async()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Aveți nevoie de un profil (fila Rețea).');const rows=L.filter(r=>r.iso&&!r.sent&&!r.from).slice(0,50);if(!rows.length)throw Error('Nu există observații noi de trimis.');
   if(!confirm(`Publicați ${rows.length} observații? Se trimit doar data, ora rotundă, tipul și verdictul. Fără nume, loc sau text. Datele devin publice (CC0) și nu pot fi retrase individual.`))return;
   await api('archive',{items:rows.map(r=>({day:r.iso.slice(0,10),hour:+r.iso.slice(11,13),typ:r.typ,ver:r.ver}))});rows.forEach(r=>r.sent=1);save();await stats()});
 async function stats(){const d=await(await fetch('/api/archive')).json(),box=$('#ares');box.textContent='';el('p','Total în arhivă: '+d.total,box);d.byVerdict.forEach(x=>el('p',`${x.ver}: ${x.n} (${Math.round(100*x.n/d.total)}%)`,box))}
@@ -12878,7 +12878,7 @@ on('anl',async()=>{const f=$('#vfile').files[0];if(!f)throw Error('Alegeți un c
   if(r.dur!=null)el('p',`Durată ${r.dur.toFixed(1)} s · ~${r.speed.toFixed(1)}°/s · clipiri ~${r.blink.toFixed(1)}/s`,box);el('p','Sugestie automată, nu verdict. Presupune telefon fix și un singur obiect în cadru.',box)});
 
 /* 7. Avioane în timp real */
-window.planesFor=async r=>{if(!$('#planes').checked)return{air:'bifa este oprită',list:[]};if(!location.protocol.startsWith('http'))return{air:'necesită serverul',list:[]};if(Math.abs(Date.now()-Date.parse(r.iso))>12e4)return{air:'observația nu este recentă',list:[]};
+window.planesFor=async r=>{if(!$('#planes').checked)return{air:'bifa este oprită',list:[]};if(!window.SEMNAL_SERVER)return{air:'necesită serverul',list:[]};if(Math.abs(Date.now()-Date.parse(r.iso))>12e4)return{air:'observația nu este recentă',list:[]};
   try{const res=await fetch(`/api/planes?lat=${r.lat.toFixed(1)}&lon=${r.lon.toFixed(1)}`,{signal:AbortSignal.timeout(8000)}),d=await res.json();if(!res.ok)throw Error();
     return{air:'ok',list:d.ac.map(a=>({...a,...Logic.aircraft(r,a)})).map(a=>({...a,off:Astro.sep(a,r)})).filter(a=>a.alt>0&&a.off<=15)}}
   catch(e){return{air:'sursa nu răspunde',list:[]}}};
@@ -12912,7 +12912,7 @@ on('pre',async()=>{const box=$('#preres');box.textContent='Verific…';const row
   try{const b=await navigator.getBattery();add('Baterie',b.level>.6||b.charging,Math.round(b.level*100)+'%')}catch(e){add('Baterie',null,'verificați manual')}
   const a=S.tleAge();add('Date sateliți',a!=null&&a<=3,a==null?'nedescărcate':'vechi de '+a.toFixed(1)+' zile');
   add('Ecran aprins',!!navigator.wakeLock,navigator.wakeLock?'disponibil':'dezactivați manual stingerea ecranului');
-  let up=false;if(location.protocol.startsWith('http'))try{up=(await fetch('/api/archive',{signal:AbortSignal.timeout(5000)})).ok}catch(e){}add('Server',up,up?'răspunde':location.protocol.startsWith('http')?'nu răspunde':'mod fișier local, fără rețea și avioane');
+  let up=false;if(window.SEMNAL_SERVER)try{up=(await fetch('/api/archive',{signal:AbortSignal.timeout(5000)})).ok}catch(e){}add('Server',up,up?'răspunde':window.SEMNAL_SERVER?'nu răspunde':'fără server: rețeaua și avioanele nu sunt active');
   box.textContent='';rows.forEach(([ok,t])=>el('p',(ok===null?'• ':ok?'✓ ':'✗ ')+t,box))});
 
 /* Seara mea + meniu avansat */
@@ -12963,7 +12963,8 @@ const api={
   async disable(){await chain;await convert(async v=>v&&v.iv?openBlob(v):null);for(const[k,v]of Object.entries(map))localStorage[k]=v;map=key=null;localStorage.removeItem(K)},
   kill(){dead=true},
 };
-function boot(){for(const s of [...document.querySelectorAll('script[type="text/x-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}ui()}
+window.SEMNAL_SERVER=!window.SEMNAL_STATIC&&location.protocol.startsWith('http');
+function boot(){if(!window.SEMNAL_SERVER)document.querySelector('a[href="/confidentialitate"]')?.remove();for(const s of [...document.querySelectorAll('script[type="text/x-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}ui()}
 function ui(){const p=document.createElement('p'),mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){alert(e.message)}b.disabled=false};p.append(b,' ')};
   if(map){mk('Blochează acum',async()=>{await chain;location.reload()});mk('Renunță la parolă',async()=>{if(confirm('Datele vor fi salvate necriptate. Continuați?')){await api.disable();location.reload()}})}
   else mk('Protejează datele cu parolă',async()=>{const a=prompt('Parolă nouă (minimum 8 caractere). Dacă o uitați, datele NU pot fi recuperate.');if(!a)return;if(a!==prompt('Repetați parola'))throw Error('Parolele diferă.');await api.enable(a);location.reload()});

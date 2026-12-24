@@ -8,3 +8,10 @@ html=html.replace('</body>',()=>`<script>${vault}</script></body>`);
 if(!html.includes(vault))html+=`<script>${vault}</script>`;
 writeFileSync(new URL('./public/index.html',import.meta.url),html);
 console.log('public/index.html',html.length);
+// Varianta statică (GitHub Pages, semnal.chiuta.ro): fără server, deci fără funcții de rețea.
+const csp="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://celestrak.org https://api.open-meteo.com;media-src 'self' blob:;object-src 'none';base-uri 'none';form-action 'none'";
+const site=html.replace('<meta charset="utf-8">',()=>`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><script>window.SEMNAL_STATIC=true</script>`);
+const out=(n,v)=>writeFileSync(new URL('./'+n,import.meta.url),v);
+out('index.html',site);
+out('sw.js',rd('./public/sw.js').replace("F=['/','/icon.svg','/manifest.webmanifest']","F=['/','/index.html','/icon.svg','/manifest.webmanifest']"));
+for(const n of ['icon.svg','manifest.webmanifest'])out(n,rd('./public/'+n));

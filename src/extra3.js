@@ -27,7 +27,7 @@ on('pre',async()=>{const box=$('#preres');box.textContent='Verific…';const row
   try{const b=await navigator.getBattery();add('Baterie',b.level>.6||b.charging,Math.round(b.level*100)+'%')}catch(e){add('Baterie',null,'verificați manual')}
   const a=S.tleAge();add('Date sateliți',a!=null&&a<=3,a==null?'nedescărcate':'vechi de '+a.toFixed(1)+' zile');
   add('Ecran aprins',!!navigator.wakeLock,navigator.wakeLock?'disponibil':'dezactivați manual stingerea ecranului');
-  let up=false;if(location.protocol.startsWith('http'))try{up=(await fetch('/api/archive',{signal:AbortSignal.timeout(5000)})).ok}catch(e){}add('Server',up,up?'răspunde':location.protocol.startsWith('http')?'nu răspunde':'mod fișier local, fără rețea și avioane');
+  let up=false;if(window.SEMNAL_SERVER)try{up=(await fetch('/api/archive',{signal:AbortSignal.timeout(5000)})).ok}catch(e){}add('Server',up,up?'răspunde':window.SEMNAL_SERVER?'nu răspunde':'fără server: rețeaua și avioanele nu sunt active');
   box.textContent='';rows.forEach(([ok,t])=>el('p',(ok===null?'• ':ok?'✓ ':'✗ ')+t,box))});
 
 /* Seara mea + meniu avansat */

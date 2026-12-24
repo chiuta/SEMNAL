@@ -43,7 +43,7 @@ on('coff',()=>{ls.set('semnal-cal',null);calState()});
 function calState(){const c=ls.get('semnal-cal',null);$('#cst').textContent=c&&Date.now()-c.t<432e5?`Calibrat pe ${c.name}: ${c.az.toFixed(1)}° azimut, ${c.alt.toFixed(1)}° înălțime (valabil 12 h)`:'Necalibrat (se folosește declinația)'}calState();
 
 /* 4. Arhivă comună */
-on('asend',async()=>{if(!ls.get('semnal-tok',null)||!location.protocol.startsWith('http'))throw Error('Aveți nevoie de un profil (fila Rețea).');const rows=L.filter(r=>r.iso&&!r.sent&&!r.from).slice(0,50);if(!rows.length)throw Error('Nu există observații noi de trimis.');
+on('asend',async()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Aveți nevoie de un profil (fila Rețea).');const rows=L.filter(r=>r.iso&&!r.sent&&!r.from).slice(0,50);if(!rows.length)throw Error('Nu există observații noi de trimis.');
   if(!confirm(`Publicați ${rows.length} observații? Se trimit doar data, ora rotundă, tipul și verdictul. Fără nume, loc sau text. Datele devin publice (CC0) și nu pot fi retrase individual.`))return;
   await api('archive',{items:rows.map(r=>({day:r.iso.slice(0,10),hour:+r.iso.slice(11,13),typ:r.typ,ver:r.ver}))});rows.forEach(r=>r.sent=1);save();await stats()});
 async function stats(){const d=await(await fetch('/api/archive')).json(),box=$('#ares');box.textContent='';el('p','Total în arhivă: '+d.total,box);d.byVerdict.forEach(x=>el('p',`${x.ver}: ${x.n} (${Math.round(100*x.n/d.total)}%)`,box))}
@@ -77,7 +77,7 @@ on('anl',async()=>{const f=$('#vfile').files[0];if(!f)throw Error('Alegeți un c
   if(r.dur!=null)el('p',`Durată ${r.dur.toFixed(1)} s · ~${r.speed.toFixed(1)}°/s · clipiri ~${r.blink.toFixed(1)}/s`,box);el('p','Sugestie automată, nu verdict. Presupune telefon fix și un singur obiect în cadru.',box)});
 
 /* 7. Avioane în timp real */
-window.planesFor=async r=>{if(!$('#planes').checked)return{air:'bifa este oprită',list:[]};if(!location.protocol.startsWith('http'))return{air:'necesită serverul',list:[]};if(Math.abs(Date.now()-Date.parse(r.iso))>12e4)return{air:'observația nu este recentă',list:[]};
+window.planesFor=async r=>{if(!$('#planes').checked)return{air:'bifa este oprită',list:[]};if(!window.SEMNAL_SERVER)return{air:'necesită serverul',list:[]};if(Math.abs(Date.now()-Date.parse(r.iso))>12e4)return{air:'observația nu este recentă',list:[]};
   try{const res=await fetch(`/api/planes?lat=${r.lat.toFixed(1)}&lon=${r.lon.toFixed(1)}`,{signal:AbortSignal.timeout(8000)}),d=await res.json();if(!res.ok)throw Error();
     return{air:'ok',list:d.ac.map(a=>({...a,...Logic.aircraft(r,a)})).map(a=>({...a,off:Astro.sep(a,r)})).filter(a=>a.alt>0&&a.off<=15)}}
   catch(e){return{air:'sursa nu răspunde',list:[]}}};

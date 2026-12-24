@@ -27,7 +27,8 @@ const api={
   async disable(){await chain;await convert(async v=>v&&v.iv?openBlob(v):null);for(const[k,v]of Object.entries(map))localStorage[k]=v;map=key=null;localStorage.removeItem(K)},
   kill(){dead=true},
 };
-function boot(){for(const s of [...document.querySelectorAll('script[type="text/x-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}ui()}
+window.SEMNAL_SERVER=!window.SEMNAL_STATIC&&location.protocol.startsWith('http');
+function boot(){if(!window.SEMNAL_SERVER)document.querySelector('a[href="/confidentialitate"]')?.remove();for(const s of [...document.querySelectorAll('script[type="text/x-app"]')]){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}ui()}
 function ui(){const p=document.createElement('p'),mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){alert(e.message)}b.disabled=false};p.append(b,' ')};
   if(map){mk('Blochează acum',async()=>{await chain;location.reload()});mk('Renunță la parolă',async()=>{if(confirm('Datele vor fi salvate necriptate. Continuați?')){await api.disable();location.reload()}})}
   else mk('Protejează datele cu parolă',async()=>{const a=prompt('Parolă nouă (minimum 8 caractere). Dacă o uitați, datele NU pot fi recuperate.');if(!a)return;if(a!==prompt('Repetați parola'))throw Error('Parolele diferă.');await api.enable(a);location.reload()});

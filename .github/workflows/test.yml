@@ -7,5 +7,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: latest}
-      - run: node build.mjs && git diff --exit-code public/index.html
+      - run: node build.mjs && git diff --exit-code public/index.html index.html sw.js
       - run: npm test

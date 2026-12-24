@@ -102,7 +102,7 @@ on('cam',async()=>{if(cam)return cam();const s=await navigator.mediaDevices.getU
 
 /* 5+8. Jurnal orb și triangulație */
 let code=ls.get('semnal-room','');
-const need=()=>{if(!ls.get('semnal-tok',null)||!location.protocol.startsWith('http'))throw Error('Creați întâi un profil în fila Rețea (aplicația trebuie deschisă de pe server).')};
+const need=()=>{if(!ls.get('semnal-tok',null)||!window.SEMNAL_SERVER)throw Error('Creați întâi un profil în fila Rețea (aplicația trebuie deschisă de pe server).')};
 async function room(){if(!code)return;const r=await api('room?code='+code),box=$('#room');box.textContent='';el('h3','Cod sesiune: '+code,box);
   el('p',r.members.map(m=>m.nick+(m.ready?' ✓':' …')).join(' · '),box);el('p',r.revealed?'Notele sunt dezvăluite.':`Notele celorlalți sunt ascunse. Ale mele: ${r.entries.length}`,box);
   if(!r.revealed)return;const E=r.entries;E.forEach(e=>el('p',`${new Date(e.at).toLocaleTimeString('ro-RO')} · ${e.nick} · ${e.az}° ${rose(e.az)}, ${e.alt}° — ${e.note}`,box));
